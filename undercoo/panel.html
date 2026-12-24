@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Undercoo Panel</title>
+<style>body{font-family:-apple-system,sans-serif;background:#111;color:#eee;max-width:420px;margin:auto;padding:16px}div{background:#1e1e1e;border-radius:14px;padding:14px 18px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}b{font-size:32px;color:#ffb020}small{color:#888}</style>
+<h2>Undercoo canlı panel</h2><main id="m"></main><small id="s">Yükleniyor...</small>
+<script>
+const N={install:"İndirip açan",open:"Oyun açılışı",premium_screen:"Premium ekranı açıldı",buy_tap:"Satın al'a basıldı",bought:"Satın alındı"};
+async function load(){try{const r=await fetch("https://api.github.com/repos/yemlihan/yemlihan.github.io/releases/tags/undercoo-stats",{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
+m.innerHTML=Object.keys(N).map(k=>{const a=d.assets.find(a=>a.name===k+".txt");return `<div>${N[k]}<b>${a?a.download_count:0}</b></div>`}).join("");s.textContent="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")}catch(e){s.textContent="Okunamadı, birazdan tekrar denenecek."}}
+load();setInterval(load,90000);
+</script>

@@ -3,7 +3,19 @@
 <h2>Undercoo canlı panel</h2><main id="m"></main><small id="s">Yükleniyor...</small>
 <script>
 const N={install:"İndirip açan",open:"Oyun açılışı",premium_screen:"Premium ekranı açıldı",buy_tap:"Satın al'a basıldı",bought:"Satın alındı"};
-async function load(){try{const r=await fetch("https://api.github.com/repos/yemlihan/yemlihan.github.io/releases/tags/undercoo-stats",{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
-m.innerHTML=Object.keys(N).map(k=>{const a=d.assets.find(a=>a.name===k+".txt");return `<div>${N[k]}<b>${a?a.download_count:0}</b></div>`}).join("");s.textContent="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")}catch(e){s.textContent="Okunamadı, birazdan tekrar denenecek."}}
-load();setInterval(load,90000);
+const KEY="uc-stats";
+// İlk açılışta sınır doluysa gösterilecek yedek (28.12.2026 22:08 değerleri)
+let last={t:new Date("2026-12-28T22:08:00+03:00").getTime(),v:{install:7,open:16,premium_screen:8,buy_tap:5,bought:1}};
+try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.t>last.t)last=c}catch(e){}
+const when=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+function show(note){m.innerHTML=Object.keys(N).map(k=>`<div>${N[k]}<b>${last.v[k]||0}</b></div>`).join("");s.textContent="Son güncelleme: "+when(last.t)+(note?" · "+note:"")}
+async function load(){let wait=300000,note="";
+try{const r=await fetch("https://api.github.com/repos/yemlihan/yemlihan.github.io/releases/tags/undercoo-stats",{cache:"no-store"});
+if(r.ok){const d=await r.json();const v={};for(const k in N){const a=d.assets.find(a=>a.name===k+".txt");v[k]=a?a.download_count:0}
+last={t:Date.now(),v};try{localStorage.setItem(KEY,JSON.stringify(last))}catch(e){}}
+else{const reset=1000*r.headers.get("x-ratelimit-reset");
+if((r.status===403||r.status===429)&&reset>Date.now()){wait=reset-Date.now()+5000;note="GitHub sınırı doldu, "+when(reset)+" sonrası yenilenecek"}else note="Okunamadı ("+r.status+")"}}
+catch(e){note="Bağlantı kurulamadı"}
+show(note);setTimeout(load,wait)}
+show("Yenileniyor...");load();
 </script>

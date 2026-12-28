@@ -9,13 +9,13 @@ let last={t:new Date("2026-12-28T22:08:00+03:00").getTime(),v:{install:7,open:16
 try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.t>last.t)last=c}catch(e){}
 const when=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 function show(note){m.innerHTML=Object.keys(N).map(k=>`<div>${N[k]}<b>${last.v[k]||0}</b></div>`).join("");s.textContent="Son güncelleme: "+when(last.t)+(note?" · "+note:"")}
-async function load(){let wait=1800000,note="";
+async function load(){let note="";
 try{const r=await fetch("https://api.github.com/repos/yemlihan/yemlihan.github.io/releases/tags/undercoo-stats",{cache:"no-store"});
 if(r.ok){const d=await r.json();const v={};for(const k in N){const a=d.assets.find(a=>a.name===k+".txt");v[k]=a?a.download_count:0}
 last={t:Date.now(),v};try{localStorage.setItem(KEY,JSON.stringify(last))}catch(e){}}
 else{const reset=1000*r.headers.get("x-ratelimit-reset");
-if((r.status===403||r.status===429)&&reset>Date.now()){wait=reset-Date.now()+5000;note="GitHub sınırı doldu, "+when(reset)+" sonrası yenilenecek"}else note="Okunamadı ("+r.status+")"}}
+if((r.status===403||r.status===429)&&reset>Date.now()){note="GitHub sınırı doldu, "+when(reset)+" sonrası yenilenecek"}else note="Okunamadı ("+r.status+")"}}
 catch(e){note="Bağlantı kurulamadı"}
-show(note);setTimeout(load,wait)}
+show(note)}
 show("Yenileniyor...");load();
 </script>
